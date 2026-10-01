@@ -77,6 +77,15 @@ export const DEMO_CATALOG: DemoEntry[] = [
     ready: true,
   },
   {
+    href: '/demos/image-font',
+    title: 'Image / Font / Dynamic import',
+    description:
+      'next/image static import (sizes, priority), next/font biến CSS, widget nặng next/dynamic tách chunk.',
+    tags: ['image', 'font', 'code-split'],
+    phase: 'P12',
+    ready: true,
+  },
+  {
     href: '/demos/prisma',
     title: 'Prisma 7 (schema shop)',
     description:
@@ -120,6 +129,15 @@ export const DEMO_CATALOG: DemoEntry[] = [
     tags: ['next/image', 'next/font'],
     phase: 'P12',
     ready: false,
+  },
+  {
+    href: '/demos/image-font',
+    title: 'Image / Font / Dynamic import',
+    description:
+      'next/image static import (sizes, priority), next/font biến CSS, widget nặng next/dynamic tách chunk.',
+    tags: ['image', 'font', 'code-split'],
+    phase: 'P12',
+    ready: true,
   },
   {
     href: '/demos/prisma',

@@ -127,10 +127,10 @@
 
 ## P12 — Performance & polish
 
-- [ ] React Compiler trial (`reactCompiler: true`) — đo build time, keep/revert có ghi chú
-- [ ] `@next/bundle-analyzer` + script `analyze`
-- [ ] Dynamic import widget nặng (lazy load)
-- [ ] Audit `next/image` (`priority`, `sizes`, `qualities`) + demo `/demos/image-font`
+- [x] React Compiler trial (`reactCompiler: true`) — đo build time, keep/revert có ghi chú
+- [x] `@next/bundle-analyzer` + script `analyze`
+- [x] Dynamic import widget nặng (lazy load)
+- [x] Audit `next/image` (`priority`, `sizes`, `qualities`) + demo `/demos/image-font`
 
 ## P13 — Docs sweep & README final
 
