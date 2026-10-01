@@ -23,24 +23,24 @@
 
 ## P1 — Foundation: layout, theme, shadcn/ui, env
 
-- [ ] Design tokens Tailwind v4 (`@theme` trong `globals.css`, CSS-first, không config file)
-- [ ] Dark/light mode với `next-themes` + `theme-toggle`
-- [ ] `shadcn init` + bộ components gốc (button, input, card, dialog, table, badge, skeleton…)
-- [ ] Root layout: `next/font` (Inter + Playfair Display), `metadataBase`, providers
-- [ ] Layout components dùng chung: site-header, site-footer, page-header, demo-card, empty-state
-- [ ] `SubmitButton` dùng `useFormStatus` (dùng lại ở mọi form)
-- [ ] Env validation zod fail-fast (`lib/env/*`) + check lúc boot qua `instrumentation.ts`
-- [ ] `.env.example` có section comment
+- [x] Design tokens Tailwind v4 (`@theme` trong `globals.css`, CSS-first, không config file)
+- [x] Dark/light mode với `next-themes` + `theme-toggle`
+- [x] `shadcn init` + bộ components gốc (button, input, card, dialog, table, badge, skeleton…)
+- [x] Root layout: `next/font` (Inter + Playfair Display), `metadataBase`, providers
+- [x] Layout components dùng chung: site-header, site-footer, page-header, demo-card, empty-state
+- [x] `SubmitButton` dùng `useFormStatus` (dùng lại ở mọi form)
+- [x] Env validation zod fail-fast (`lib/env/*`) + check lúc boot qua `instrumentation.ts`
+- [x] `.env.example` có section comment
 
 ## P2 — Infrastructure: PostgreSQL + Drizzle
 
-- [ ] `docker-compose.yml` postgres:17 + healthcheck (`pg_isready`), script `infra:up/down`
-- [ ] Drizzle schema blog domain: posts, comments, tags (M-N), likes, enums
-- [ ] Bảng auth Better Auth (user/session/account/verification) + field `role`
-- [ ] `defineRelations()` (RQBv2) + `db.query` relation queries
-- [ ] DB client singleton (`server/`) + `import 'server-only'`
-- [ ] drizzle-kit generate/migrate/studio, migrations commit vào git
-- [ ] Seed idempotent (users, posts, comments, tags, likes) chạy bằng `tsx`
+- [x] `docker-compose.yml` postgres:17 + healthcheck (`pg_isready`), script `infra:up/down`
+- [x] Drizzle schema blog domain: posts, comments, tags (M-N), likes, enums
+- [x] Bảng auth Better Auth (user/session/account/verification) + field `role`
+- [x] `defineRelations()` (RQBv2) + `db.query` relation queries
+- [x] DB client singleton (`server/`) + `import 'server-only'`
+- [x] drizzle-kit generate/migrate/studio, migrations commit vào git
+- [x] Seed idempotent (users, posts, comments, tags, likes) chạy bằng `tsx`
 
 ## P3 — Rendering & caching showcase
 
