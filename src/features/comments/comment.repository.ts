@@ -10,4 +10,17 @@ export const commentRepository = {
       with: { author: { columns: { id: true, name: true, image: true } } },
     });
   },
+
+  async add(
+    postId: string,
+    authorId: string,
+    body: string,
+    parentId?: string | null,
+  ) {
+    const [row] = await db
+      .insert(comments)
+      .values({ postId, authorId, body, parentId: parentId ?? null })
+      .returning({ id: comments.id });
+    return row;
+  },
 };

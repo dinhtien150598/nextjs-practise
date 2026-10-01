@@ -44,15 +44,15 @@
 
 ## P3 — Rendering & caching showcase
 
-- [ ] RSC vs Client Components: demo `/demos/rsc-vs-client`
-- [ ] `loading.tsx` + streaming Suspense (comments stream sau shell)
-- [ ] `error.tsx` / `global-error.tsx` / `not-found.tsx` + demo `/demos/errors`
-- [ ] Blog list: static + ISR (`export const revalidate`), timestamp chứng minh cache
-- [ ] `generateStaticParams` cho post detail
-- [ ] `"use cache"` + `cacheLife` / `cacheTag` (Cache Components)
-- [ ] On-demand revalidation: `revalidateTag` 2-arg, `updateTag`, route `/api/v1/revalidate`
-- [ ] `React.cache()` request memoization
-- [ ] Phân tầng data: repository → service (posts, tags)
+- [x] RSC vs Client Components: demo `/demos/rsc-vs-client`
+- [x] `loading.tsx` + streaming Suspense (comments stream sau shell)
+- [x] `error.tsx` / `global-error.tsx` / `not-found.tsx` + demo `/demos/errors`
+- [x] Blog list: static + ISR (`export const revalidate`), timestamp chứng minh cache
+- [x] `generateStaticParams` cho post detail
+- [x] `"use cache"` + `cacheLife` / `cacheTag` (Cache Components)
+- [x] On-demand revalidation: `revalidateTag` 2-arg, `updateTag`, route `/api/v1/revalidate`
+- [x] `React.cache()` request memoization
+- [x] Phân tầng data: repository → service (posts, tags)
 
 ## P4 — Server Actions & Forms
 

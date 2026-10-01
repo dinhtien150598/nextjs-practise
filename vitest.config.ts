@@ -7,6 +7,12 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': path.resolve(import.meta.dirname, './src'),
+      // Tests run outside Next.js where the real package throws on import.
+      // Next builds resolve the real one — the client-import guard stays.
+      'server-only': path.resolve(
+        import.meta.dirname,
+        './src/tests/stubs/server-only.ts',
+      ),
     },
   },
   test: {

@@ -8,6 +8,9 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatDate } from '@/lib/utils';
 import { PostStatusBadge } from '@/features/posts/components/post-status-badge';
+import { LikeButton } from '@/features/posts/components/like-button';
+import { postRepository } from '@/features/posts/post.repository';
+import { CommentForm } from '@/features/comments/components/comment-form';
 import {
   getCachedPostBySlug,
   getCachedPublishedPosts,
@@ -45,6 +48,13 @@ export default async function BlogPostPage({
     notFound();
   }
 
+  // Thin per-view reads straight from the repository (like state is
+  // presentation data, not a cached read model). P5: real user id from session.
+  const [likeCount, hasLiked] = await Promise.all([
+    postRepository.countLikes(post.id),
+    postRepository.hasLiked(post.id, 'user_reader_01'),
+  ]);
+
   return (
     <article className="mx-auto max-w-3xl space-y-6">
       <header className="space-y-3">
@@ -78,6 +88,14 @@ export default async function BlogPostPage({
         </div>
       </header>
 
+      <div className="flex items-center gap-2">
+        <LikeButton
+          postId={post.id}
+          initialLiked={hasLiked}
+          initialCount={likeCount}
+        />
+      </div>
+
       <div className="space-y-4 leading-relaxed">
         {post.content.split('\n\n').map((block, i) =>
           block.startsWith('## ') ? (
@@ -98,6 +116,10 @@ export default async function BlogPostPage({
       <Suspense fallback={<CommentsFallback />}>
         <CommentsSection postId={post.id} />
       </Suspense>
+
+      <Card className="p-4">
+        <CommentForm postId={post.id} />
+      </Card>
 
       <p className="border-t pt-4">
         <Link
