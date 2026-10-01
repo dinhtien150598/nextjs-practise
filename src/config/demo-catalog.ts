@@ -83,7 +83,7 @@ export const DEMO_CATALOG: DemoEntry[] = [
       'Dashboard slots (@analytics/@notifications) + modal qua (.)photo/[id].',
     tags: ['parallel', 'intercepting'],
     phase: 'P7',
-    ready: false,
+    ready: true,
   },
   {
     href: '/demos/react-19',

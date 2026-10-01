@@ -15,8 +15,11 @@ const listQuerySchema = z.object({
 });
 
 export async function GET(request: Request) {
+  // Parse OUTSIDE try/catch: reading request.url bails this route out of
+  // static prerendering (it's inherently dynamic) — that bail signal is a
+  // special error Next uses internally and must propagate, not be swallowed.
+  const params = Object.fromEntries(new URL(request.url).searchParams);
   try {
-    const params = Object.fromEntries(new URL(request.url).searchParams);
     const parsed = listQuerySchema.safeParse(params);
     if (!parsed.success) {
       throw ApiError.validation(

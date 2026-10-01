@@ -88,10 +88,10 @@
 
 ## P7 — Advanced routing
 
-- [ ] Parallel routes: `@analytics` + `@notifications` với `default.tsx` (bắt buộc ở 16)
-- [ ] Intercepting routes: `/demos/feed` modal `(.)photo/[id]` — soft-nav modal, hard-nav page
-- [ ] `/demos` catalog cross-link toàn bộ demo
-- [ ] React 19.2 extras: `<Activity>`, `useEffectEvent`, `<ViewTransition>` — `/demos/react-19`
+- [x] Parallel routes: `@analytics` + `@notifications` với `default.tsx` (bắt buộc ở 16)
+- [x] Intercepting routes: `/demos/feed` modal `(.)photo/[id]` — soft-nav modal, hard-nav page
+- [x] `/demos` catalog cross-link toàn bộ demo
+- [x] React 19.2 extras: `<Activity>`, `useEffectEvent`, `<ViewTransition>` — `/demos/react-19`
 
 ## P8 — API layer: Route Handlers
 

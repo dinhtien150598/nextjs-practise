@@ -42,7 +42,8 @@ export function HydratedList() {
   return (
     <div className="flex flex-col gap-3">
       <Badge variant="outline" className="w-fit">
-        dataUpdatedAt: {new Date(query.dataUpdatedAt).toLocaleTimeString('vi-VN')}
+        dataUpdatedAt:{' '}
+        {new Date(query.dataUpdatedAt).toLocaleTimeString('vi-VN')}
         {query.isFetching ? ' · đang background refetch…' : ''}
       </Badge>
       {query.data?.map((post) => (
