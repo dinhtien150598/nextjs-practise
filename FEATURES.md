@@ -79,12 +79,12 @@
 
 ## P6 — Client data: TanStack Query + Zustand
 
-- [ ] `QueryProvider` + `lib/query-keys.ts` chuẩn hoá query key
-- [ ] `lib/api-client.ts` typed fetch + parse error envelope
-- [ ] `useInfiniteQuery` + cursor pagination: `/demos/query/infinite`
-- [ ] `useMutation` + optimistic + rollback: `/demos/query/optimistic`
-- [ ] RSC prefetch + `HydrationBoundary`: `/demos/query/hydration`
-- [ ] Zustand store (`useShallow`, persist): `/demos/zustand` + draft autosave settings
+- [x] `QueryProvider` + `lib/query-keys.ts` chuẩn hoá query key
+- [x] `lib/api-client.ts` typed fetch + parse error envelope
+- [x] `useInfiniteQuery` + cursor pagination: `/demos/query/infinite`
+- [x] `useMutation` + optimistic + rollback: `/demos/query/optimistic`
+- [x] RSC prefetch + `HydrationBoundary`: `/demos/query/hydration`
+- [x] Zustand store (`useShallow`, persist): `/demos/zustand` + draft autosave settings
 
 ## P7 — Advanced routing
 

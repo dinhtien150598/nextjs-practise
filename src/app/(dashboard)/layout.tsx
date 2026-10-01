@@ -23,12 +23,7 @@ type SidebarLink = {
 const SIDEBAR_LINKS: SidebarLink[] = [
   { href: '/dashboard', label: 'Tổng quan', icon: LayoutDashboard },
   { href: '/dashboard/posts', label: 'Bài viết', icon: ListOrdered },
-  {
-    href: '/dashboard/settings',
-    label: 'Cài đặt (P6)',
-    icon: Settings,
-    disabled: true,
-  },
+  { href: '/dashboard/settings', label: 'Cài đặt', icon: Settings },
   // RBAC demo: this link (and the page behind it) only exists for admins.
   { href: '/dashboard/admin', label: 'Admin', icon: Shield, adminOnly: true },
 ];

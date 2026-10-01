@@ -1,4 +1,5 @@
 import { cache } from 'react';
+import { ApiError } from '@/lib/errors';
 import { postRepository } from './post.repository';
 import type { ListPostsQuery } from './schemas/post.schema';
 import type { PostDetail, PostListItem } from './types/post.types';
@@ -26,6 +27,48 @@ export const postsService = {
       postRepository.countPublished(),
     ]);
     return { items, total, limit: query.limit, offset: query.offset };
+  },
+
+  /**
+   * Cursor page for the infinite-scroll demo (and any future feed UI).
+   * Cursor = base64url of the last row's (publishedAt, id) — opaque to clients.
+   */
+  async listPublishedCursor(query: {
+    limit: number;
+    cursor?: string;
+  }): Promise<{
+    items: PostListItem[];
+    hasMore: boolean;
+    nextCursor: string | null;
+  }> {
+    let cursor: { publishedAt: Date; id: string } | undefined;
+    if (query.cursor) {
+      try {
+        const raw = JSON.parse(
+          Buffer.from(query.cursor, 'base64url').toString('utf8'),
+        ) as { p?: string; i?: string };
+        if (!raw.p || !raw.i) throw new Error('missing fields');
+        cursor = { publishedAt: new Date(raw.p), id: raw.i };
+      } catch {
+        throw ApiError.validation(
+          { cursor: ['Cursor không hợp lệ.'] },
+          'Cursor không hợp lệ.',
+        );
+      }
+    }
+
+    const { items, hasMore } = await postRepository.findPublishedCursor({
+      limit: query.limit,
+      cursor,
+    });
+    const last = items.at(-1);
+    const nextCursor =
+      hasMore && last?.publishedAt
+        ? Buffer.from(
+            JSON.stringify({ p: last.publishedAt.toISOString(), i: last.id }),
+          ).toString('base64url')
+        : null;
+    return { items, hasMore, nextCursor };
   },
 
   /**

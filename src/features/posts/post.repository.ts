@@ -1,4 +1,4 @@
-import { and, count, desc, eq, isNull } from 'drizzle-orm';
+import { and, count, desc, eq, isNull, lt, or } from 'drizzle-orm';
 import { db } from '@/server/db/client';
 import { postLikes, posts, postTags } from '@/server/db/schema';
 import type { PostListItem } from './types/post.types';
@@ -71,6 +71,56 @@ export const postRepository = {
       },
     })) as ListRow[];
     return rows.map(toListItem);
+  },
+
+  /**
+   * Keyset (cursor) pagination over (published_at, id) DESC — stable under
+   * inserts/deletes, unlike OFFSET which shifts rows between pages. Fetches
+   * limit+1 rows so `hasMore` needs no extra COUNT query.
+   */
+  async findPublishedCursor(options: {
+    limit: number;
+    cursor?: { publishedAt: Date; id: string };
+  }): Promise<{ items: PostListItem[]; hasMore: boolean }> {
+    const rows = (await db.query.posts.findMany({
+      columns: {
+        id: true,
+        title: true,
+        slug: true,
+        excerpt: true,
+        coverImageUrl: true,
+        status: true,
+        publishedAt: true,
+        viewCount: true,
+      },
+      where: and(
+        eq(posts.status, 'published'),
+        isNull(posts.deletedAt),
+        options.cursor
+          ? or(
+              lt(posts.publishedAt, options.cursor.publishedAt),
+              and(
+                eq(posts.publishedAt, options.cursor.publishedAt),
+                lt(posts.id, options.cursor.id),
+              ),
+            )
+          : undefined,
+      ),
+      orderBy: [desc(posts.publishedAt), desc(posts.id)],
+      limit: options.limit + 1,
+      with: {
+        author: { columns: { id: true, name: true, image: true } },
+        postTags: {
+          with: { tag: { columns: { id: true, name: true, slug: true } } },
+        },
+      },
+    })) as ListRow[];
+
+    const hasMore = rows.length > options.limit;
+    const items = (hasMore ? rows.slice(0, options.limit) : rows).map(
+      toListItem,
+    );
+    return { items, hasMore };
   },
 
   async countPublished(): Promise<number> {

@@ -59,22 +59,22 @@ export const DEMO_CATALOG: DemoEntry[] = [
     ready: true,
   },
   {
-    href: '/demos/query/infinite',
+    href: '/demos/query',
     title: 'TanStack Query',
     description:
-      'useInfiniteQuery cursor pagination, optimistic mutation, RSC prefetch + hydration.',
+      'useInfiniteQuery cursor pagination, optimistic mutation + rollback, RSC prefetch + hydration.',
     tags: ['react-query', 'optimistic'],
     phase: 'P6',
-    ready: false,
+    ready: true,
   },
   {
     href: '/demos/zustand',
     title: 'Zustand',
     description:
-      'Client store với useShallow + persist middleware, draft autosave.',
+      'Client store không provider — useShallow selector granularity + persist draft autosave (dashboard/settings).',
     tags: ['zustand', 'persist'],
     phase: 'P6',
-    ready: false,
+    ready: true,
   },
   {
     href: '/demos/feed',
