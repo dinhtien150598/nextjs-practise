@@ -19,4 +19,5 @@ export const serverEnvSchema = z.object({
       (url) => url.startsWith('postgres://') || url.startsWith('postgresql://'),
       'DATABASE_URL must be a postgres:// connection string',
     ),
+  REVALIDATE_SECRET: z.string().min(8).default('dev-revalidate-secret'),
 });

@@ -58,7 +58,7 @@ export default function HomePage() {
           {featured.map((demo) => (
             <DemoCard
               key={demo.href}
-              href={demo.ready ? demo.href : '/demos'}
+              href={demo.ready ? demo.href : undefined}
               title={demo.title}
               description={demo.description}
               tags={demo.tags}

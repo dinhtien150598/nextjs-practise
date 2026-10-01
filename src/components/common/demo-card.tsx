@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Lock } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import {
   Card,
@@ -11,7 +11,8 @@ import {
 import { cn } from '@/lib/utils';
 
 type DemoCardProps = {
-  href: string;
+  /** Absent = demo not built yet → renders as a locked card. */
+  href?: string;
   title: string;
   description: string;
   tags?: string[];
@@ -52,15 +53,21 @@ export function DemoCard({
             </Badge>
           ))}
         </div>
-        <Link
-          href={href}
-          className="text-sm font-medium underline-offset-4 hover:underline"
-          aria-label={`Mở demo ${title}`}
-        >
-          <span className="inline-flex items-center gap-1">
-            Mở <ArrowRight className="size-3.5" />
+        {href ? (
+          <Link
+            href={href}
+            className="text-sm font-medium underline-offset-4 hover:underline"
+            aria-label={`Mở demo ${title}`}
+          >
+            <span className="inline-flex items-center gap-1">
+              Mở <ArrowRight className="size-3.5" />
+            </span>
+          </Link>
+        ) : (
+          <span className="text-muted-foreground/60 inline-flex items-center gap-1 text-xs">
+            <Lock className="size-3" aria-hidden /> Chưa xây
           </span>
-        </Link>
+        )}
       </CardFooter>
     </Card>
   );

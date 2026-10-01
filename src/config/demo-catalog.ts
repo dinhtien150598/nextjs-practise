@@ -20,7 +20,7 @@ export const DEMO_CATALOG: DemoEntry[] = [
       'Server Component fetch data trực tiếp trên server, Client Component có tương tác — ranh giới serialization.',
     tags: ['RSC', 'use client'],
     phase: 'P3',
-    ready: false,
+    ready: true,
   },
   {
     href: '/demos/errors',
@@ -29,7 +29,7 @@ export const DEMO_CATALOG: DemoEntry[] = [
       'error.tsx với reset, not-found.tsx, global-error.tsx — xử lý lỗi theo tầng route.',
     tags: ['error.tsx', 'notFound()'],
     phase: 'P3',
-    ready: false,
+    ready: true,
   },
   {
     href: '/blog',
@@ -38,7 +38,7 @@ export const DEMO_CATALOG: DemoEntry[] = [
       'Static + ISR + use cache + revalidateTag/updateTag — 4 tầng cache của Next.js trên một trang thật.',
     tags: ['ISR', 'use cache', 'revalidateTag'],
     phase: 'P3',
-    ready: false,
+    ready: true,
   },
   {
     href: '/dashboard/posts',
