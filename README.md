@@ -67,6 +67,19 @@ pnpm dev                               # http://localhost:3000
 
 Quality gate: `pnpm build && pnpm lint && pnpm type-check && pnpm test` — 0 error / 0 warning. Coverage: `pnpm test:cov` (threshold 70%). Bundle: `pnpm analyze`.
 
+## Git hooks & CI
+
+Ba tầng chặn, mỗi tầng một vai trò:
+
+| Tầng         | Khi nào            | Check gì                                                               | Bỏ qua                           |
+| ------------ | ------------------ | ---------------------------------------------------------------------- | -------------------------------- |
+| `pre-commit` | `git commit`       | lint-staged: prettier + oxlint --fix **đúng phần staged** (nhanh, <5s) | `git commit --no-verify`         |
+| `commit-msg` | `git commit`       | commitlint conventional (`feat(p5): ...`)                              | `git commit --no-verify`         |
+| `pre-push`   | `git push`         | **gate đầy đủ**: build · lint · type-check · test                      | `git push --no-verify`           |
+| CI           | push/PR lên GitHub | cùng gate + coverage 70%, Postgres service container :5433             | — (bắt buộc, merge block nếu đỏ) |
+
+`pnpm install` tự kích hoạt hooks qua script `prepare` (husky). CI chưa chạy cho đến khi repo có remote GitHub — workflow đã sẵn ở `.github/workflows/ci.yml`.
+
 ## Bản đồ project
 
 - `FEATURES.md` — checklist học tập theo phase P0–P14 (kèm gate matrix)

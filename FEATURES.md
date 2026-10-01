@@ -142,6 +142,7 @@
 ## P14 — Optional: husky + CI
 
 - [x] husky + lint-staged (pre-commit: format + lint staged)
+- [x] husky `pre-push`: gate ĐẦY ĐỦ (build · lint · type-check · test) chặn trước khi push
 - [x] commitlint (conventional commits)
 - [x] GitHub Actions CI (postgres service container, chạy full gate)
 

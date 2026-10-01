@@ -1,0 +1,6 @@
+# Gate ĐẦY ĐỦ trước khi code rời máy — pre-commit chỉ chạy lint-staged
+# (nhanh), nên tầng chặn cuối ở đây. Muốn bỏ qua khẩn cấp: git push --no-verify
+pnpm build &&
+pnpm lint &&
+pnpm type-check &&
+pnpm test
