@@ -1,0 +1,26 @@
+# Local development infrastructure only — production uses a managed Postgres.
+# Port 5433 (not 5432) on purpose: keeps this stack coexistable with the
+# NestJsPractise postgres that already occupies 5432 on this machine.
+name: nextjs-practise
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: nextjs_practise_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: nextjs_practise
+    ports:
+      - '5433:5432'
+    volumes:
+      - nextjs_practise_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d nextjs_practise']
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+volumes:
+  nextjs_practise_pgdata:
