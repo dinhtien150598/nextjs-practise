@@ -20,17 +20,52 @@ Tương đương `NestJsPractise` ở phía backend: mỗi feature của framewo
 | Test        | Vitest 5 + React Testing Library                        |
 | Lint/Format | oxlint type-aware (plugin `nextjs`) + Prettier          |
 
+## Request flow (toàn cảnh)
+
+```
+                    ┌──────────────────────────────────────────────────┐
+ Browser ──────────►│ proxy.ts (cookie presence cho /dashboard/**)     │
+                    └──────────────┬───────────────────────────────────┘
+                                   ▼
+                 ┌─────────────────────────────────────────────────────┐
+                 │ RSC render  (app/ — routes mỏng)                    │
+                 │  ├─ "use cache"  server/cache/cached-queries.ts     │
+                 │  │    cacheLife + cacheTag  → invalidate:           │
+                 │  │      updateTag (action) · revalidateTag('max')   │
+                 │  ├─ Suspense hole  uncached (comments, like, shop)  │
+                 │  └─ session        server/auth (Better Auth)        │
+                 └──────────────┬──────────────────────────────────────┘
+                                ▼
+                 ┌─────────────────────────────────────────────────────┐
+                 │ features/<x>/  action → service → repository        │
+                 │   zod schemas dùng chung 2 phía (lib/forms.ts)      │
+                 └──────┬─────────────────────────────┬────────────────┘
+                        ▼                             ▼
+                 ┌─────────────┐               ┌──────────────┐
+                 │ Drizzle     │  public schema│ Prisma 7     │ shop schema
+                 │ (blog)      │───────────────│ (demo)       │
+                 └─────────────┘  PostgreSQL   └──────────────┘
+                                   1 container :5433
+
+Client islands: TanStack Query (server cache) · Zustand (UI state) · RHF (forms)
+```
+
 ## Quickstart
 
 ```bash
 pnpm install
-cp .env.example .env          # điền giá trị local
-pnpm infra:up                 # postgres 17 + healthcheck
-pnpm db:migrate && pnpm db:seed
-pnpm dev                      # http://localhost:3000
+cp .env.example .env
+# trong .env: BETTER_AUTH_SECRET=$(openssl rand -base64 32)
+pnpm infra:up                          # postgres 17 :5433 + healthcheck
+pnpm db:generate && pnpm db:migrate    # drizzle (blog, public schema)
+pnpm db:generate:prisma && pnpm db:migrate:prisma   # prisma (shop schema)
+pnpm db:seed && pnpm db:seed:prisma
+pnpm dev                               # http://localhost:3000
 ```
 
-Quality gate: `pnpm build && pnpm lint && pnpm type-check && pnpm test` — 0 error / 0 warning.
+Đăng nhập thử: `admin@next.local` / `writer@next.local` / `reader@next.local` — mật khẩu chung `Password123!` (RBAC: chỉ admin vào được `/dashboard/admin`).
+
+Quality gate: `pnpm build && pnpm lint && pnpm type-check && pnpm test` — 0 error / 0 warning. Coverage: `pnpm test:cov` (threshold 70%). Bundle: `pnpm analyze`.
 
 ## Bản đồ project
 

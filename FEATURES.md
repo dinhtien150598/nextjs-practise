@@ -134,10 +134,10 @@
 
 ## P13 — Docs sweep & README final
 
-- [ ] 18 docs tiếng Việt đủ template (Là gì / Cài đặt / Cách dùng / Gotchas / Links)
-- [ ] `docs/README.md`: reading order + mapping "tính năng → docs → code"
-- [ ] README final: stack table + ASCII request-flow diagram + quickstart
-- [ ] Fresh-clone audit sạch: install → infra → migrate → seed → gate
+- [x] 18 docs tiếng Việt đủ template (Là gì / Cài đặt / Cách dùng / Gotchas / Links)
+- [x] `docs/README.md`: reading order + mapping "tính năng → docs → code"
+- [x] README final: stack table + ASCII request-flow diagram + quickstart
+- [x] Fresh-clone audit sạch: install → infra → migrate → seed → gate
 
 ## P14 — Optional: husky + CI
 

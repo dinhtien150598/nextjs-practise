@@ -16,26 +16,26 @@ Tài liệu học tập tiếng Việt cho Next.js 16 App Router + hệ sinh th�
 
 ## Mapping: tính năng → docs → code
 
-| Tính năng                               | Doc | Code chính                                   | Demo route             |
-| --------------------------------------- | --- | -------------------------------------------- | ---------------------- |
-| Cấu trúc project                        | 01  | `src/features/`, `src/lib/`, `src/server/`   | —                      |
-| Routing, layouts, parallel/intercepting | 02  | `src/app/**`                                 | `/demos/feed`          |
-| RSC vs Client                           | 03  | `src/features/posts/components/`             | `/demos/rsc-vs-client` |
-| Caching 4 tầng, `use cache`             | 04  | `src/server/cache/`                          | `/blog`                |
-| Server actions, forms                   | 05  | `src/features/posts/{actions,components}`    | `/dashboard/posts`     |
-| Tailwind v4 + shadcn                    | 06  | `src/components/{ui,common,layout}`          | —                      |
-| Drizzle + Postgres                      | 07  | `src/server/db/`                             | `/blog`                |
-| Better Auth                             | 08  | `src/server/auth/`, `src/lib/auth-client.ts` | `/sign-in`             |
-| TanStack Query                          | 09  | `src/features/posts/hooks/`                  | `/demos/query/*`       |
-| Zustand                                 | 10  | `src/stores/`                                | `/demos/zustand`       |
-| RHF + Zod                               | 11  | `src/features/posts/schemas/`                | `/dashboard/posts/new` |
-| Route Handlers + envelope               | 12  | `src/app/api/v1/`, `src/lib/errors.ts`       | `/api/v1/posts`        |
-| Metadata, OG, sitemap                   | 13  | `src/app/sitemap.ts` v.v.                    | `/blog/[slug]`         |
-| Image & Font                            | 14  | `src/app/layout.tsx`                         | `/demos/image-font`    |
-| Env validation                          | 15  | `src/lib/env/`                               | —                      |
-| Vitest + RTL                            | 16  | `src/**/*.test.ts(x)`                        | —                      |
-| Prisma vs Drizzle                       | 17  | `prisma-demo/`, `src/features/shop/`         | `/demos/prisma`        |
-| Gotchas Next.js 16                      | 18  | —                                            | —                      |
+| Tính năng                               | Doc | Code chính                                      | Demo route             |
+| --------------------------------------- | --- | ----------------------------------------------- | ---------------------- |
+| Cấu trúc project                        | 01  | `src/features/`, `src/lib/`, `src/server/`      | —                      |
+| Routing, layouts, parallel/intercepting | 02  | `src/app/**`                                    | `/demos/feed`          |
+| RSC vs Client                           | 03  | `src/features/posts/components/`                | `/demos/rsc-vs-client` |
+| Caching 4 tầng, `use cache`             | 04  | `src/server/cache/`                             | `/blog`                |
+| Server actions, forms                   | 05  | `src/features/posts/{actions,components}`       | `/dashboard/posts`     |
+| Tailwind v4 + shadcn                    | 06  | `src/components/{ui,common,layout}`             | —                      |
+| Drizzle + Postgres                      | 07  | `src/server/db/`                                | `/blog`                |
+| Better Auth                             | 08  | `src/server/auth/`, `src/lib/auth-client.ts`    | `/sign-in`             |
+| TanStack Query                          | 09  | `src/lib/query-keys.ts`, `src/app/demos/query/` | `/demos/query/*`       |
+| Zustand                                 | 10  | `src/stores/`                                   | `/demos/zustand`       |
+| RHF + Zod                               | 11  | `src/features/posts/schemas/`                   | `/dashboard/posts/new` |
+| Route Handlers + envelope               | 12  | `src/app/api/v1/`, `src/lib/errors.ts`          | `/api/v1/posts`        |
+| Metadata, OG, sitemap                   | 13  | `src/app/sitemap.ts` v.v.                       | `/blog/[slug]`         |
+| Image & Font                            | 14  | `src/app/layout.tsx`                            | `/demos/image-font`    |
+| Env validation                          | 15  | `src/lib/env/`                                  | —                      |
+| Vitest + RTL                            | 16  | `src/**/*.test.ts(x)`                           | —                      |
+| Prisma vs Drizzle                       | 17  | `prisma-demo/`, `src/features/shop/`            | `/demos/prisma`        |
+| Gotchas Next.js 16                      | 18  | —                                               | —                      |
 
 ## Convention repo
 
