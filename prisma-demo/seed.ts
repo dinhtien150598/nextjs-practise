@@ -5,7 +5,13 @@
  */
 import path from 'node:path';
 
-process.loadEnvFile(path.resolve(import.meta.dirname, '../.env'));
+// CI không có .env (env thật từ workflow) — loadEnvFile ném ENOENT khi
+// file thiếu, nên phải bọc như seed của Drizzle bên trên.
+try {
+  process.loadEnvFile(path.resolve(import.meta.dirname, '../.env'));
+} catch {
+  // Không có .env → dựa vào biến môi trường đã export.
+}
 
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../src/generated/prisma/client';
