@@ -95,11 +95,11 @@
 
 ## P8 — API layer: Route Handlers
 
-- [ ] REST `/api/v1`: posts (list cursor/[slug]/comments/likes), health
-- [ ] Zod parse query/body, envelope `{ ok, data | error }` thống nhất
-- [ ] `AppError` mapping → status code (mirror AllExceptionsFilter)
-- [ ] Optional auth qua session trong route handler
-- [ ] Route handler tests gọi trực tiếp handler function
+- [x] REST `/api/v1`: posts (list cursor/[slug]/comments/likes), health
+- [x] Zod parse query/body, envelope `{ ok, data | error }` thống nhất
+- [x] `AppError` mapping → status code (mirror AllExceptionsFilter)
+- [x] Optional auth qua session trong route handler
+- [x] Route handler tests gọi trực tiếp handler function
 
 ## P9 — Metadata & SEO
 
