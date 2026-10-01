@@ -77,6 +77,15 @@ export const DEMO_CATALOG: DemoEntry[] = [
     ready: true,
   },
   {
+    href: '/demos/prisma',
+    title: 'Prisma 7 (schema shop)',
+    description:
+      'PrismaPg driver adapter + $transaction đặt hàng, song song Drizzle trên cùng Postgres.',
+    tags: ['prisma', 'adapter', 'transaction'],
+    phase: 'P11',
+    ready: true,
+  },
+  {
     href: '/demos/feed',
     title: 'Parallel & Intercepting Routes',
     description:

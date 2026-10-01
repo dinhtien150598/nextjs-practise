@@ -1,0 +1,81 @@
+// Prisma demo — domain "shop" MIRROR đúng shop domain bên NestJsPractise,
+// chạy trên CÙNG 1 Postgres với Drizzle (phân biệt bằng @@schema("shop")).
+// Không đụng tables của Drizzle (public schema) → 2 ORM song song an toàn.
+//
+// Prisma 7: driver adapter là mặc định (không cần previewFeatures);
+// generator "prisma-client" xuất TS vào output — KHÔNG dùng generator
+// "prisma-client-js" cũ (deprecated ở v7).
+
+generator prisma-client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+// Prisma 7: KHÔNG có `url` ở đây nữa — connection string cho Migrate nằm
+// trong prisma.config.ts (datasource.url); PrismaClient nhận adapter riêng.
+datasource db {
+  provider = "postgresql"
+  schemas  = ["shop"]
+}
+
+model ShopCategory {
+  id        String         @id @default(uuid())
+  name      String
+  slug      String         @unique
+  parentId  String?        @map("parent_id")
+  parent    ShopCategory?  @relation("CategoryTree", fields: [parentId], references: [id])
+  children  ShopCategory[] @relation("CategoryTree")
+  products  ShopProduct[]
+  createdAt DateTime       @default(now()) @map("created_at")
+
+  @@map("shop_categories")
+  @@schema("shop")
+}
+
+model ShopProduct {
+  id         String          @id @default(uuid())
+  name       String
+  slug       String          @unique
+  priceCents Int             @map("price_cents")
+  stock      Int             @default(0)
+  categoryId String          @map("category_id")
+  category   ShopCategory    @relation(fields: [categoryId], references: [id])
+  orderItems ShopOrderItem[]
+  createdAt  DateTime        @default(now()) @map("created_at")
+
+  @@map("shop_products")
+  @@schema("shop")
+}
+
+enum ShopOrderStatus {
+  PENDING
+  PAID
+  CANCELLED
+
+  @@schema("shop")
+}
+
+model ShopOrder {
+  id         String          @id @default(uuid())
+  status     ShopOrderStatus @default(PENDING)
+  totalCents Int             @map("total_cents")
+  items      ShopOrderItem[]
+  createdAt  DateTime        @default(now()) @map("created_at")
+
+  @@map("shop_orders")
+  @@schema("shop")
+}
+
+model ShopOrderItem {
+  id             String          @id @default(uuid())
+  orderId        String          @map("order_id")
+  productId      String          @map("product_id")
+  quantity       Int
+  unitPriceCents Int             @map("unit_price_cents")
+  order          ShopOrder       @relation(fields: [orderId], references: [id])
+  product        ShopProduct     @relation(fields: [productId], references: [id])
+
+  @@unique([orderId, productId])
+  @@map("shop_order_items")
+  @@schema("shop")
+}

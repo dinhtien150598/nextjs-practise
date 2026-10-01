@@ -120,10 +120,10 @@
 
 ## P11 — Prisma 7 demo + so sánh ORM
 
-- [ ] `prisma-demo/schema.prisma` domain shop, `@@schema("shop")`, cùng 1 Postgres với Drizzle
-- [ ] PrismaClient + `@prisma/adapter-pg` (driver adapter)
-- [ ] `/demos/prisma` + `features/shop`
-- [ ] `docs/17-prisma-vs-drizzle.md` so sánh trên chính repo này
+- [x] `prisma-demo/schema.prisma` domain shop, `@@schema("shop")`, cùng 1 Postgres với Drizzle
+- [x] PrismaClient + `@prisma/adapter-pg` (driver adapter)
+- [x] `/demos/prisma` + `features/shop`
+- [x] `docs/17-prisma-vs-drizzle.md` so sánh trên chính repo này
 
 ## P12 — Performance & polish
 

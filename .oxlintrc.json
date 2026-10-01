@@ -22,6 +22,7 @@
     "node_modules",
     "drizzle",
     "prisma-demo/generated",
-    "src/components/ui"
+    "src/components/ui",
+    "src/generated"
   ]
 }

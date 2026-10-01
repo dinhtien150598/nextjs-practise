@@ -33,4 +33,10 @@ export const serverEnvSchema = z.object({
   // GitHub OAuth is optional: provider is only wired when both values are set.
   GITHUB_CLIENT_ID: z.string().default(''),
   GITHUB_CLIENT_SECRET: z.string().default(''),
+  // Prisma demo (P11) — same server as DATABASE_URL, `shop` schema search_path.
+  SHOP_DATABASE_URL: z
+    .string()
+    .default(
+      'postgres://postgres:postgres@localhost:5433/nextjs_practise?schema=shop',
+    ),
 });
