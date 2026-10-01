@@ -111,12 +111,12 @@
 
 ## P10 — Testing sweep
 
-- [ ] Unit: `lib/utils`, zod schemas
-- [ ] Service với fake repository
-- [ ] Route handler test gọi trực tiếp
-- [ ] Component test RTL (post-card, form)
-- [ ] Test factories (`src/tests/factories`)
-- [ ] Coverage + threshold, script `test:cov`
+- [x] Unit: `lib/utils`, zod schemas
+- [x] Service với fake repository
+- [x] Route handler test gọi trực tiếp
+- [x] Component test RTL (post-card, form)
+- [x] Test factories (`src/tests/factories`)
+- [x] Coverage + threshold, script `test:cov`
 
 ## P11 — Prisma 7 demo + so sánh ORM
 

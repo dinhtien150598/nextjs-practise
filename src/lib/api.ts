@@ -6,15 +6,25 @@ import { ApiError } from './errors';
  * house contract: handlers NEVER touch raw query/body shapes; every input
  * goes through one of these (422 VALIDATION_ERROR envelope on failure).
  *
- * Call sites must invoke these OUTSIDE try/catch blocks that wrap business
- * logic — request.url access bails the route out of static prerendering,
- * and that internal signal must propagate (see /demos P7 commit notes).
+ * Call-site convention for query strings (two steps, deliberate):
+ *
+ *   const raw = readSearchParams(request);        // OUTSIDE try — the
+ *   ...                                           // request.url access can
+ *   try {                                         // bail out of static
+ *     parseSearchParams(raw, schema);             // prerendering, and that
+ *   } catch (e) { return apiFailure(e); }         // signal must propagate.
+ *
+ * The schema parse itself is a NORMAL failure (422 envelope) and belongs
+ * inside the try. Mixing the two steps swallows either one or the other.
  */
+export function readSearchParams(request: Request): Record<string, string> {
+  return Object.fromEntries(new URL(request.url).searchParams);
+}
+
 export function parseSearchParams<S extends z.ZodType>(
-  request: Request,
+  raw: Record<string, unknown>,
   schema: S,
 ): z.output<S> {
-  const raw = Object.fromEntries(new URL(request.url).searchParams);
   const parsed = schema.safeParse(raw);
   if (!parsed.success) {
     throw ApiError.validation(

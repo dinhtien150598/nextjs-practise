@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { ApiError, apiFailure, apiOk } from '@/lib/errors';
+import { apiFailure, apiOk } from '@/lib/errors';
+import { parseSearchParams, readSearchParams } from '@/lib/api';
 import { postsService } from '@/features/posts/posts.service';
 
 /**
@@ -15,19 +16,17 @@ const listQuerySchema = z.object({
 });
 
 export async function GET(request: Request) {
-  // Parse OUTSIDE try/catch: reading request.url bails this route out of
+  // RAW read OUTSIDE try/catch: request.url access bails the route out of
   // static prerendering (it's inherently dynamic) — that bail signal is a
   // special error Next uses internally and must propagate, not be swallowed.
-  const params = Object.fromEntries(new URL(request.url).searchParams);
+  // The schema parse (422 envelope) happens INSIDE the try, via parseSearchParams.
+  const raw = readSearchParams(request);
   try {
-    const parsed = listQuerySchema.safeParse(params);
-    if (!parsed.success) {
-      throw ApiError.validation(
-        z.flattenError(parsed.error),
-        'Tham số truy vấn không hợp lệ.',
-      );
-    }
-    return apiOk(await postsService.listPublishedCursor(parsed.data));
+    return apiOk(
+      await postsService.listPublishedCursor(
+        parseSearchParams(raw, listQuerySchema),
+      ),
+    );
   } catch (error) {
     return apiFailure(error);
   }
