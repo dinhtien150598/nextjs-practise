@@ -21,6 +21,7 @@
     "coverage",
     "node_modules",
     "drizzle",
-    "prisma-demo/generated"
+    "prisma-demo/generated",
+    "src/components/ui"
   ]
 }
