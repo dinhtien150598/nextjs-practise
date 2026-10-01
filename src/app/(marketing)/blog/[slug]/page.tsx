@@ -30,7 +30,24 @@ export async function generateMetadata({
   // Drafts intentionally get generic metadata here — the authorized preview
   // (below) is a streamed hole the metadata pipeline doesn't re-run for.
   if (!post) return { title: 'Không tìm thấy bài viết' };
-  return { title: post.title, description: post.excerpt ?? undefined };
+
+  // metadataBase resolves the relative URLs. The opengraph-image.tsx file
+  // convention is picked up AUTOMATICALLY — no manual images array needed.
+  return {
+    title: post.title,
+    description: post.excerpt ?? undefined,
+    alternates: { canonical: `/blog/${post.slug}` },
+    openGraph: {
+      title: post.title,
+      description: post.excerpt ?? undefined,
+      type: 'article',
+      url: `/blog/${post.slug}`,
+      publishedTime: post.publishedAt?.toISOString(),
+      authors: post.author?.name ? [post.author.name] : undefined,
+      tags: post.tags.map((tag) => tag.name),
+    },
+    twitter: { card: 'summary_large_image' },
+  };
 }
 
 export async function generateStaticParams() {
@@ -61,6 +78,31 @@ export default async function BlogPostPage({
 
   return (
     <article className="mx-auto max-w-3xl space-y-6">
+      {/*
+        JSON-LD (P9): structured data for search engines. Rendered inside the
+        cached shell — static per post, invalidated with the posts tag.
+        Validate: https://search.google.com/test/rich-results
+      */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'BlogPosting',
+            headline: post.title,
+            description: post.excerpt ?? undefined,
+            datePublished: post.publishedAt?.toISOString(),
+            dateModified: post.updatedAt.toISOString(),
+            author: {
+              '@type': 'Person',
+              name: post.author?.name ?? 'Unknown',
+            },
+            image: `/blog/${post.slug}/opengraph-image`,
+            mainEntityOfPage: `/blog/${post.slug}`,
+          }),
+        }}
+      />
+
       {/*
         Cached shell: title/content/tags render instantly from "use cache".
         Per-viewer data (like state) and fresh comments stream in below.

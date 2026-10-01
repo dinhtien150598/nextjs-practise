@@ -103,11 +103,11 @@
 
 ## P9 — Metadata & SEO
 
-- [ ] Root metadata + `template` + `viewport` export
-- [ ] `generateMetadata` động cho post detail
-- [ ] OG image động `next/og` (`opengraph-image.tsx`, async params)
-- [ ] `sitemap.ts` / `robots.ts` / `manifest.ts`
-- [ ] JSON-LD `BlogPosting`
+- [x] Root metadata + `template` + `viewport` export
+- [x] `generateMetadata` động cho post detail
+- [x] OG image động `next/og` (`opengraph-image.tsx`, async params)
+- [x] `sitemap.ts` / `robots.ts` / `manifest.ts`
+- [x] JSON-LD `BlogPosting`
 
 ## P10 — Testing sweep
 

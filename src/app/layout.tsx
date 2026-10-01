@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Inter, Playfair_Display } from 'next/font/google';
 import { QueryProvider } from '@/components/providers/query-provider';
 import { ThemeProvider } from '@/components/providers/theme-provider';
@@ -27,6 +27,25 @@ export const metadata: Metadata = {
   },
   description:
     'Next.js 16 learning reference + production boilerplate — mọi feature có demo, docs tiếng Việt.',
+  applicationName: 'NextJsPractise',
+  openGraph: {
+    type: 'website',
+    locale: 'vi_VN',
+    siteName: 'NextJsPractise',
+  },
+  robots: { index: true, follow: true },
+};
+
+/**
+ * Viewport là export RIÊNG từ Next 14+ — gộp vào `metadata` sẽ bị type error.
+ * themeColor theo scheme vì app có dark mode (next-themes class strategy).
+ */
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
+    { media: '(prefers-color-scheme: dark)', color: '#0a0a0a' },
+  ],
+  colorScheme: 'light dark',
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
