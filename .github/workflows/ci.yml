@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Postgres service thay cho docker-compose — cùng port 5433 như local
+# để .env mặc định hoạt động cả hai nơi.
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: nextjs_practise
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5433/nextjs_practise
+      SHOP_DATABASE_URL: postgres://postgres:postgres@localhost:5433/nextjs_practise?schema=shop
+      BETTER_AUTH_SECRET: ci-secret-chi-dung-trong-ci-32-characters-ok
+      BETTER_AUTH_URL: http://localhost:3000
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+      REVALIDATE_SECRET: dev-revalidate-secret
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate clients
+        run: pnpm db:generate && pnpm db:generate:prisma
+
+      - name: Migrate
+        run: pnpm db:migrate && pnpm db:migrate:prisma
+
+      - name: Seed
+        run: pnpm db:seed && pnpm db:seed:prisma
+
+      - name: Quality gate (build · lint · type-check · test)
+        run: pnpm build && pnpm lint && pnpm type-check && pnpm test
+
+      - name: Coverage (threshold 70%)
+        run: pnpm test:cov

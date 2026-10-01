@@ -141,9 +141,9 @@
 
 ## P14 — Optional: husky + CI
 
-- [ ] husky + lint-staged (pre-commit: format + lint staged)
-- [ ] commitlint (conventional commits)
-- [ ] GitHub Actions CI (postgres service container, chạy full gate)
+- [x] husky + lint-staged (pre-commit: format + lint staged)
+- [x] commitlint (conventional commits)
+- [x] GitHub Actions CI (postgres service container, chạy full gate)
 
 ---
 
