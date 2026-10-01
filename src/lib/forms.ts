@@ -16,6 +16,16 @@ export type FormActionState = {
 export const initialFormState: FormActionState = { status: 'idle' };
 
 /** Flatten a zod error into the fieldErrors map consumed by RHF/form UIs. */
+/**
+ * Read a form field as a string, tolerating File entries (FormData.get
+ * returns FormDataEntryValue = string | File). Type-guard instead of
+ * String() coercion — a File should become '', not '[object File]'.
+ */
+export function formString(formData: FormData, key: string): string {
+  const value = formData.get(key);
+  return typeof value === 'string' ? value : '';
+}
+
 export function fieldErrorsFromZod(
   error: z.ZodError,
 ): Record<string, string[]> {

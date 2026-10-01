@@ -3,7 +3,13 @@ import { boolean, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
 /**
  * Better Auth core tables, hand-written to match its Drizzle adapter contract.
  * Drizzle migrations own the DDL — Better Auth never runs its own migrations here.
- * `role` is a custom field declared via `user.additionalFields` in src/server/auth/auth.ts (P5).
+ *
+ * Column checklist mirrors the plugin schemas bundled in better-auth:
+ * - core: name/email/emailVerified/image, session token/expiry/ip/ua
+ * - admin plugin (better-auth/dist/plugins/admin/schema.mjs): user.role,
+ *   user.banned/banReason/banExpires, session.impersonatedBy
+ * If you add/remove an auth plugin in src/server/auth/auth.ts, update this file
+ * (or run `pnpm dlx @better-auth/cli generate` and diff) — see docs/08-better-auth.md.
  */
 export const user = pgTable('user', {
   id: text('id').primaryKey(),
@@ -11,7 +17,11 @@ export const user = pgTable('user', {
   email: text('email').notNull().unique(),
   emailVerified: boolean('email_verified').notNull().default(false),
   image: text('image'),
+  // --- admin plugin fields ---
   role: text('role').notNull().default('user'),
+  banned: boolean('banned').notNull().default(false),
+  banReason: text('ban_reason'),
+  banExpires: timestamp('ban_expires', { withTimezone: true }),
   createdAt: timestamp('created_at', { withTimezone: true })
     .notNull()
     .defaultNow(),
@@ -32,6 +42,8 @@ export const session = pgTable('session', {
     .defaultNow(),
   ipAddress: text('ip_address'),
   userAgent: text('user_agent'),
+  // --- admin plugin field ---
+  impersonatedBy: text('impersonated_by'),
   userId: text('user_id')
     .notNull()
     .references(() => user.id, { onDelete: 'cascade' }),
@@ -54,6 +66,7 @@ export const account = pgTable('account', {
     withTimezone: true,
   }),
   scope: text('scope'),
+  // credential accounts store the hashPassword() digest here
   password: text('password'),
   createdAt: timestamp('created_at', { withTimezone: true })
     .notNull()

@@ -8,9 +8,8 @@ import { serverEnvSchema } from './schema';
  * safety net we want for secrets. Schemas live in ./schema.ts so scripts
  * and tests can validate env without this guard.
  *
- * P5 adds BETTER_AUTH_SECRET / GitHub OAuth vars.
+ * The whole process.env goes through the schema: new vars are added in
+ * ./schema.ts only — unknown keys are stripped, missing required keys throw
+ * at first import (fail-fast at boot, never mid-request).
  */
-export const serverEnv = serverEnvSchema.parse({
-  NODE_ENV: process.env.NODE_ENV,
-  DATABASE_URL: process.env.DATABASE_URL,
-});
+export const serverEnv = serverEnvSchema.parse(process.env);

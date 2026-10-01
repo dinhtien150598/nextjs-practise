@@ -21,7 +21,7 @@ export default async function DashboardPage() {
     <div className="space-y-6">
       <PageHeader
         title="Dashboard"
-        description="Shell của khu vực protected. P5 sẽ chặn route này bằng session check trong layout + proxy.ts."
+        description="Khu vực protected — layout verify session, proxy.ts chặn cookie thiếu từ ngoài."
       />
       <div className="grid gap-4 sm:grid-cols-3">
         <Card>

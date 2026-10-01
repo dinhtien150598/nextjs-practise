@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { GraduationCap } from 'lucide-react';
+import { GraduationCap, LogIn } from 'lucide-react';
 import { ThemeToggle } from '@/components/layout/theme-toggle';
 import { Button } from '@/components/ui/button';
 
@@ -30,6 +30,13 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-2">
+          {/* Static link — the header stays prerenderable (no session read).
+              Signed-in visitors still see it; /sign-in bounces them to
+              /dashboard server-side. Session-aware header = P6 (query). */}
+          <Button variant="ghost" size="sm" render={<Link href="/sign-in" />}>
+            <LogIn data-icon="inline-start" />
+            Đăng nhập
+          </Button>
           <ThemeToggle />
         </div>
       </div>

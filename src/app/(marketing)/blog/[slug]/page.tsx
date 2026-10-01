@@ -2,19 +2,20 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
-import { CalendarDays, Eye, User } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { formatDate } from '@/lib/utils';
-import { PostStatusBadge } from '@/features/posts/components/post-status-badge';
-import { LikeButton } from '@/features/posts/components/like-button';
-import { postRepository } from '@/features/posts/post.repository';
+import { PostArticle } from '@/features/posts/components/post-article';
+import {
+  LikeSection,
+  LikeSectionFallback,
+} from '@/features/posts/components/like-section';
 import { CommentForm } from '@/features/comments/components/comment-form';
+import { postsService } from '@/features/posts/posts.service';
 import {
   getCachedPostBySlug,
   getCachedPublishedPosts,
 } from '@/server/cache/cached-queries';
+import { getSessionUser, toViewer } from '@/server/auth/session';
 import { CommentsSection } from './comments/section';
 
 /**
@@ -26,6 +27,8 @@ export async function generateMetadata({
 }: PageProps<'/blog/[slug]'>): Promise<Metadata> {
   const { slug } = await params;
   const post = await getCachedPostBySlug(slug);
+  // Drafts intentionally get generic metadata here — the authorized preview
+  // (below) is a streamed hole the metadata pipeline doesn't re-run for.
   if (!post) return { title: 'Không tìm thấy bài viết' };
   return { title: post.title, description: post.excerpt ?? undefined };
 }
@@ -44,68 +47,30 @@ export default async function BlogPostPage({
   const post = await getCachedPostBySlug(slug);
 
   if (!post) {
-    // Renders the nearest not-found.tsx with a 404 status.
-    notFound();
+    // Cache miss ≠ always 404: the author/admin may be previewing a draft.
+    // The decision needs the session (dynamic) → delegate to a Suspense hole;
+    // this boundary either renders the draft or triggers notFound() inside.
+    return (
+      <div className="mx-auto max-w-3xl space-y-6">
+        <Suspense fallback={<PostSkeleton />}>
+          <DraftPreview slug={slug} />
+        </Suspense>
+      </div>
+    );
   }
-
-  // Thin per-view reads straight from the repository (like state is
-  // presentation data, not a cached read model). P5: real user id from session.
-  const [likeCount, hasLiked] = await Promise.all([
-    postRepository.countLikes(post.id),
-    postRepository.hasLiked(post.id, 'user_reader_01'),
-  ]);
 
   return (
     <article className="mx-auto max-w-3xl space-y-6">
-      <header className="space-y-3">
-        <div className="flex items-center gap-3">
-          <PostStatusBadge status={post.status} />
-          <span className="text-muted-foreground inline-flex items-center gap-1 text-xs">
-            <Eye className="size-3.5" aria-hidden /> {post.viewCount} lượt xem
-          </span>
-        </div>
-        <h1 className="font-heading text-3xl font-bold tracking-tight sm:text-4xl">
-          {post.title}
-        </h1>
-        <div className="text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-          <span className="inline-flex items-center gap-1">
-            <User className="size-4" aria-hidden />{' '}
-            {post.author?.name ?? 'Unknown'}
-          </span>
-          {post.publishedAt ? (
-            <span className="inline-flex items-center gap-1">
-              <CalendarDays className="size-4" aria-hidden />{' '}
-              {formatDate(post.publishedAt)}
-            </span>
-          ) : null}
-          <span className="flex flex-wrap gap-1">
-            {post.tags.map((tag) => (
-              <Badge key={tag.id} variant="outline" className="text-[11px]">
-                {tag.name}
-              </Badge>
-            ))}
-          </span>
-        </div>
-      </header>
+      {/*
+        Cached shell: title/content/tags render instantly from "use cache".
+        Per-viewer data (like state) and fresh comments stream in below.
+      */}
+      <PostArticle post={post} />
 
       <div className="flex items-center gap-2">
-        <LikeButton
-          postId={post.id}
-          initialLiked={hasLiked}
-          initialCount={likeCount}
-        />
-      </div>
-
-      <div className="space-y-4 leading-relaxed">
-        {post.content.split('\n\n').map((block, i) =>
-          block.startsWith('## ') ? (
-            <h2 key={i} className="font-heading pt-2 text-xl font-semibold">
-              {block.slice(3)}
-            </h2>
-          ) : (
-            <p key={i}>{block}</p>
-          ),
-        )}
+        <Suspense fallback={<LikeSectionFallback />}>
+          <LikeSection postId={post.id} />
+        </Suspense>
       </div>
 
       {/*
@@ -130,6 +95,48 @@ export default async function BlogPostPage({
         </Link>
       </p>
     </article>
+  );
+}
+
+/**
+ * Authorized draft preview: session read + UNCACHED service call (viewer
+ * passed explicitly — never the cached wrapper, which is published-only).
+ * Runs inside the Suspense boundary above, so the dynamic reads are legal.
+ */
+async function DraftPreview({ slug }: { slug: string }) {
+  const user = await getSessionUser();
+  const draft = await postsService.getBySlug(slug, toViewer(user));
+
+  if (!draft) {
+    notFound(); // truly unpublished for this viewer
+  }
+
+  return (
+    <article className="mx-auto max-w-3xl space-y-6">
+      <p className="rounded-md bg-amber-100 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+        Bản nháp — chỉ bạn (tác giả/admin) nhìn thấy trang này.
+      </p>
+      <PostArticle post={draft} />
+      <p className="border-t pt-4">
+        <Link
+          href="/blog"
+          className="text-primary text-sm underline-offset-4 hover:underline"
+        >
+          ← Tất cả bài viết
+        </Link>
+      </p>
+    </article>
+  );
+}
+
+function PostSkeleton() {
+  return (
+    <div className="space-y-4">
+      <Skeleton className="h-5 w-24" />
+      <Skeleton className="h-10 w-3/4" />
+      <Skeleton className="h-4 w-48" />
+      <Skeleton className="h-32 w-full" />
+    </div>
   );
 }
 

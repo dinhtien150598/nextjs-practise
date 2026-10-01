@@ -16,13 +16,17 @@ import {
 import { PostStatusBadge } from '@/features/posts/components/post-status-badge';
 import { postRepository } from '@/features/posts/post.repository';
 import { deletePostAction } from '@/features/posts/actions/posts.actions';
+import { requireUser } from '@/server/auth/session';
 import { formatDate } from '@/lib/utils';
 
 export const metadata: Metadata = { title: 'Quản lý bài viết' };
 
 export default async function DashboardPostsPage() {
   // Dashboard is admin-area data → NOT the cached public read; query live.
-  const posts = await postRepository.findAllForAuthor();
+  // Layout already guards the session — pages still resolve the user for
+  // role-scoped reads (admins see everything, authors see their own).
+  const user = await requireUser();
+  const posts = await postRepository.findAllForAuthor(user);
 
   return (
     <div className="space-y-6">

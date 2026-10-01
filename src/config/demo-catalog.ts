@@ -47,7 +47,7 @@ export const DEMO_CATALOG: DemoEntry[] = [
       'CRUD bằng server actions: useActionState, useFormStatus, useOptimistic, RHF + zod chung schema 2 phía.',
     tags: ['actions', 'RHF', 'zod'],
     phase: 'P4',
-    ready: false,
+    ready: true,
   },
   {
     href: '/sign-in',
@@ -56,7 +56,7 @@ export const DEMO_CATALOG: DemoEntry[] = [
       'Credentials + GitHub OAuth, session, protected routes, RBAC roles với proxy.ts.',
     tags: ['auth', 'RBAC', 'proxy.ts'],
     phase: 'P5',
-    ready: false,
+    ready: true,
   },
   {
     href: '/demos/query/infinite',

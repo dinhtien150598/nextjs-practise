@@ -1,7 +1,9 @@
 /**
  * Idempotent seed — run via `pnpm db:seed` (tsx).
  * Re-running changes nothing: it exits if the admin user already exists.
- * Password-less users for now; P5 adds credential accounts via Better Auth.
+ * Users come with Better Auth credential accounts (provider_id='credential',
+ * password hashed via better-auth/crypto) so /sign-in works right after seeding:
+ *   admin@next.local  · writer@next.local  · reader@next.local  / Password123!
  */
 try {
   process.loadEnvFile(new URL('../../../.env', import.meta.url).pathname);
@@ -13,9 +15,10 @@ async function main() {
   const { createDb } = await import('./create-db');
   const { serverEnvSchema } = await import('@/lib/env/schema');
   const db = createDb(serverEnvSchema.parse(process.env).DATABASE_URL);
-  const { user, posts, comments, tags, postTags, postLikes } =
+  const { user, account, posts, comments, tags, postTags, postLikes } =
     await import('./schema');
   const { eq } = await import('drizzle-orm');
+  const { hashPassword } = await import('better-auth/crypto');
 
   const existing = await db
     .select({ id: user.id })
@@ -26,11 +29,22 @@ async function main() {
     return;
   }
 
-  // --- Users (auth tables arrive properly in P5; blog just needs user rows) ---
+  // --- Users + Better Auth credential accounts (P5) ---
+  // account.provider_id='credential' + account.password = what /sign-in checks.
+  const passwordHash = await hashPassword(DEMO_PASSWORD);
   const users = await db
     .insert(user)
     .values([ADMIN, WRITER, READER])
     .returning({ id: user.id, email: user.email });
+  await db.insert(account).values(
+    users.map((u) => ({
+      id: `acc_${u.id}`,
+      accountId: u.id, // credential accounts point at the user id itself
+      providerId: 'credential',
+      userId: u.id,
+      password: passwordHash,
+    })),
+  );
   const [adminId, writerId, readerId] = users.map((u) => u.id);
 
   // --- Tags ---
@@ -146,6 +160,8 @@ async function main() {
     `✔ Seeded: ${users.length} users, ${postRows.length} posts, ${tagRows.length} tags, ${insertedComments.length} comments.`,
   );
 }
+
+const DEMO_PASSWORD = 'Password123!';
 
 const ADMIN = {
   id: 'user_admin_01',

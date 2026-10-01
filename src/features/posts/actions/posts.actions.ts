@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 import { fieldErrorsFromZod, type FormActionState } from '@/lib/forms';
 import { slugify } from '@/lib/utils';
 import { postRepository } from '../post.repository';
+import { requireUser } from '@/server/auth/session';
 import {
   createPostSchema,
   postIdSchema,
@@ -18,9 +19,9 @@ import {
  * - Mutations that invalidate cached reads call updateTag() (read-your-writes,
  *   action-only API). revalidateTag(tag, 'max') stays for webhooks/route handlers.
  *
- * TODO(P5): replace TEMP_AUTHOR_ID with the real session user.
+ * Every action resolves the session itself (requireUser) — a guarded page
+ * does NOT make its actions safe.
  */
-const TEMP_AUTHOR_ID = 'user_admin_01';
 
 function slugConflict(error: unknown): boolean {
   return (
@@ -35,6 +36,8 @@ export async function createPostAction(
   _prev: FormActionState,
   formData: FormData,
 ): Promise<FormActionState> {
+  const user = await requireUser('/dashboard/posts/new');
+
   const parsed = createPostSchema.safeParse({
     title: formData.get('title'),
     slug: formData.get('slug'),
@@ -55,7 +58,7 @@ export async function createPostAction(
   const { tagIds, ...input } = parsed.data;
   let newId: string;
   try {
-    newId = await postRepository.createWithTags(input, TEMP_AUTHOR_ID, tagIds);
+    newId = await postRepository.createWithTags(input, user.id, tagIds);
   } catch (error) {
     if (slugConflict(error)) {
       return {
@@ -82,6 +85,7 @@ export async function updatePostAction(
   _prev: FormActionState,
   formData: FormData,
 ): Promise<FormActionState> {
+  const user = await requireUser('/dashboard/posts');
   const id = formData.get('id');
   const parsedId = postIdSchema.safeParse(id);
   if (!parsedId.success) {
@@ -107,7 +111,7 @@ export async function updatePostAction(
 
   const { tagIds, ...input } = parsed.data;
   try {
-    await postRepository.update(parsedId.data, input, tagIds);
+    await postRepository.update(parsedId.data, input, tagIds, user);
   } catch (error) {
     if (slugConflict(error)) {
       return {
@@ -129,10 +133,11 @@ export async function updatePostAction(
 }
 
 export async function deletePostAction(formData: FormData): Promise<void> {
+  const user = await requireUser('/dashboard/posts');
   const parsed = postIdSchema.safeParse(formData.get('id'));
   if (!parsed.success) return;
 
-  await postRepository.softDelete(parsed.data);
+  await postRepository.softDelete(parsed.data, user);
   updateTag('posts');
 }
 
@@ -142,9 +147,8 @@ export async function toggleLikeAction(
   const parsed = postIdSchema.safeParse(postId);
   if (!parsed.success) throw new Error('Invalid post id');
 
-  // TODO(P5): 401 when unauthenticated.
-  const result = await postRepository.toggleLike(parsed.data, TEMP_AUTHOR_ID);
-  return result;
+  const user = await requireUser();
+  return postRepository.toggleLike(parsed.data, user.id);
 }
 
 /** Auto-slug helper exposed as an action so the client form never re-implements it. */

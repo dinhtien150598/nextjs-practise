@@ -4,16 +4,15 @@ import { refresh } from 'next/cache';
 import { z } from 'zod';
 import { fieldErrorsFromZod, type FormActionState } from '@/lib/forms';
 import { commentRepository } from '../comment.repository';
+import { requireUser } from '@/server/auth/session';
 
 /**
  * Comment action returns FormActionState for useActionState — the
  * progressive-enhancement pattern: the form works even before hydration.
  * refresh() re-runs the client router cache → the uncached Suspense section
- * refetches and shows the new comment.
- *
- * TODO(P5): TEMP_AUTHOR_ID → session user; require auth to comment.
+ * refetches and shows the new comment. Commenting requires a session:
+ * requireUser() redirects anonymous users to /sign-in mid-action.
  */
-const TEMP_AUTHOR_ID = 'user_reader_01';
 
 const addCommentSchema = z.object({
   postId: z.uuid('Post id không hợp lệ'),
@@ -24,6 +23,8 @@ export async function addCommentAction(
   _prev: FormActionState,
   formData: FormData,
 ): Promise<FormActionState> {
+  const user = await requireUser();
+
   const parsed = addCommentSchema.safeParse({
     postId: formData.get('postId'),
     body: formData.get('body'),
@@ -38,11 +39,7 @@ export async function addCommentAction(
   }
 
   try {
-    await commentRepository.add(
-      parsed.data.postId,
-      TEMP_AUTHOR_ID,
-      parsed.data.body,
-    );
+    await commentRepository.add(parsed.data.postId, user.id, parsed.data.body);
   } catch (error) {
     console.error('[addCommentAction]', error);
     return { status: 'error', message: 'Lỗi server khi gửi bình luận.' };

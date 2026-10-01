@@ -56,26 +56,26 @@
 
 ## P4 — Server Actions & Forms
 
-- [ ] Server actions CRUD posts (create/update/delete) trong `features/posts/actions`
-- [ ] `useActionState` cho form có server validation
-- [ ] `useFormStatus` qua `SubmitButton` dùng chung
-- [ ] `useOptimistic` cho like + comment
-- [ ] React Hook Form + `standardSchemaResolver` — 1 zod schema dùng cả 2 phía
-- [ ] `db.transaction` demo: tạo post kèm tags trong 1 transaction
-- [ ] Toast `sonner` cho kết quả action
-- [ ] Dashboard CRUD pages: list / new / edit
+- [x] Server actions CRUD posts (create/update/delete) trong `features/posts/actions`
+- [x] `useActionState` cho form có server validation
+- [x] `useFormStatus` qua `SubmitButton` dùng chung
+- [x] `useOptimistic` cho like + comment
+- [x] React Hook Form + `standardSchemaResolver` — 1 zod schema dùng cả 2 phía
+- [x] `db.transaction` demo: tạo post kèm tags trong 1 transaction
+- [x] Toast `sonner` cho kết quả action
+- [x] Dashboard CRUD pages: list / new / edit
 
 ## P5 — Authentication: Better Auth
 
-- [ ] better-auth server: drizzle adapter, credentials + GitHub OAuth
-- [ ] `user.additionalFields.role` + admin plugin → RBAC
-- [ ] `auth-client` + hooks `useSession`
-- [ ] Mount `/api/v1/auth/[...all]`
-- [ ] Trang sign-in / sign-up (route group `(auth)`)
-- [ ] Session guard ở `(dashboard)/layout.tsx` (source of truth server-side)
-- [ ] `src/proxy.ts` (ex-middleware): check cookie + redirect, nodejs runtime
-- [ ] Trang `/dashboard/admin` gate theo role
-- [ ] Seed users với password hash `better-auth/crypto`
+- [x] better-auth server: drizzle adapter, credentials + GitHub OAuth
+- [x] role field (admin plugin tự khai báo `role` — không cần `additionalFields`) + RBAC
+- [x] `auth-client` + hooks `useSession`
+- [x] Mount `/api/v1/auth/[...all]`
+- [x] Trang sign-in / sign-up (route group `(auth)`)
+- [x] Session guard ở `(dashboard)/layout.tsx` (source of truth server-side)
+- [x] `src/proxy.ts` (ex-middleware): check cookie + redirect, nodejs runtime
+- [x] Trang `/dashboard/admin` gate theo role
+- [x] Seed users với password hash `better-auth/crypto`
 
 ## P6 — Client data: TanStack Query + Zustand
 

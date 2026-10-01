@@ -4,6 +4,12 @@ import { postLikes, posts, postTags } from '@/server/db/schema';
 import type { PostListItem } from './types/post.types';
 
 /**
+ * Who is performing a mutation / scoping a dashboard read. Actions build it
+ * from the Better Auth session — repositories never import auth themselves.
+ */
+export type PostActor = { id: string; role: string };
+
+/**
  * The ONLY layer that talks to Drizzle for posts. Repositories contain data
  * access, never business rules — those live in posts.service.ts.
  */
@@ -89,8 +95,11 @@ export const postRepository = {
     return row ?? null;
   },
 
-  /** All statuses for the dashboard table — most recently edited first. */
-  async findAllForAuthor(): Promise<PostListItem[]> {
+  /**
+   * Dashboard table: admins see every post, plain authors only their own
+   * (ownership scoping at the query level — never filter in JS afterwards).
+   */
+  async findAllForAuthor(actor: PostActor): Promise<PostListItem[]> {
     const rows = (await db.query.posts.findMany({
       columns: {
         id: true,
@@ -103,7 +112,10 @@ export const postRepository = {
         viewCount: true,
         updatedAt: true,
       },
-      where: isNull(posts.deletedAt),
+      where:
+        actor.role === 'admin'
+          ? isNull(posts.deletedAt)
+          : and(isNull(posts.deletedAt), eq(posts.authorId, actor.id)),
       orderBy: [desc(posts.updatedAt)],
       with: {
         author: { columns: { id: true, name: true, image: true } },
@@ -172,6 +184,7 @@ export const postRepository = {
       status: 'draft' | 'published' | 'archived';
     },
     tagIds: string[],
+    actor: PostActor,
   ): Promise<void> {
     await db.transaction(async (tx) => {
       await tx
@@ -181,7 +194,13 @@ export const postRepository = {
           updatedAt: new Date(),
           publishedAt: input.status === 'published' ? new Date() : null,
         })
-        .where(eq(posts.id, id));
+        .where(
+          and(
+            eq(posts.id, id),
+            // Non-admins can only touch their own rows — the WHERE does it.
+            actor.role === 'admin' ? undefined : eq(posts.authorId, actor.id),
+          ),
+        );
       // Replace-strategy for tags: simpler than diffing, fine at ≤3 tags.
       await tx.delete(postTags).where(eq(postTags.postId, id));
       if (tagIds.length > 0) {
@@ -193,11 +212,16 @@ export const postRepository = {
   },
 
   /** Soft delete — row stays for auditing, queries filter it out. */
-  async softDelete(id: string): Promise<void> {
+  async softDelete(id: string, actor: PostActor): Promise<void> {
     await db
       .update(posts)
       .set({ deletedAt: new Date() })
-      .where(eq(posts.id, id));
+      .where(
+        and(
+          eq(posts.id, id),
+          actor.role === 'admin' ? undefined : eq(posts.authorId, actor.id),
+        ),
+      );
   },
 
   /** Idempotent toggle backed by the composite-PK likes table. */
