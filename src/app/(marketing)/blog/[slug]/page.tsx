@@ -99,7 +99,7 @@ export default async function BlogPostPage({
             },
             image: `/blog/${post.slug}/opengraph-image`,
             mainEntityOfPage: `/blog/${post.slug}`,
-          }),
+          }).replace(/</g, '\\u003c'),
         }}
       />
 
